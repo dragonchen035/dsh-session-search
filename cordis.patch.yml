@@ -1,0 +1,15 @@
+# dsh-session-search bundle patch
+#
+# One host row owns the session-corpus index and the /api/dsh-session-search
+# route family; the browser half renders the overlay panel.
+- insert:
+    - id: dsh-session-search
+      name: 'dsh-session-search'
+      config:
+        # Largest single search request page.
+        limit: 40
+        # Characters kept per indexed event; longer tool results keep their head
+        # and tail so a huge log dump cannot crowd the index.
+        eventChars: 4000
+        # How many session logs are read concurrently while the index is built.
+        readConcurrency: 5

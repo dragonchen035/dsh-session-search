@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="A search panel listing matching sessions on the left, and a conversation with a keyword highlighted and its folded region expanded on the right.">
+  <!-- Left: the session search panel. -->
+  <rect x="32" y="40" width="272" height="220" rx="12" fill="#eceff4" stroke="#c7cdd8" stroke-width="1.5"/>
+  <rect x="48" y="58" width="240" height="30" rx="8" fill="#ffffff" stroke="#9aa5b5" stroke-width="1.5"/>
+  <circle cx="66" cy="73" r="7" fill="none" stroke="#5b6577" stroke-width="2"/>
+  <path d="M71 78 L78 85" stroke="#5b6577" stroke-width="2" stroke-linecap="round"/>
+  <rect x="86" y="66" width="96" height="14" rx="7" fill="#d7dce6"/>
+  <rect x="200" y="61" width="76" height="24" rx="6" fill="#3f6fe0"/>
+
+  <rect x="48" y="102" width="240" height="20" rx="4" fill="#e2e6ee"/>
+
+  <!-- Result rows, the first one highlighted as the active match. -->
+  <rect x="48" y="134" width="240" height="44" rx="8" fill="#ffffff" stroke="#3f6fe0" stroke-width="2"/>
+  <rect x="60" y="144" width="120" height="11" rx="5.5" fill="#8d97a8"/>
+  <rect x="60" y="161" width="196" height="10" rx="5" fill="#cfd5e0"/>
+  <rect x="196" y="161" width="44" height="10" rx="5" fill="#f7c948"/>
+
+  <rect x="48" y="188" width="240" height="34" rx="8" fill="#ffffff" stroke="#d3d9e3" stroke-width="1.5"/>
+  <rect x="60" y="196" width="96" height="10" rx="5" fill="#9aa5b5"/>
+  <rect x="60" y="210" width="170" height="8" rx="4" fill="#d7dce6"/>
+
+  <rect x="48" y="230" width="240" height="18" rx="6" fill="#ffffff" stroke="#d3d9e3" stroke-width="1.5"/>
+
+  <!-- Right: the conversation with a find bar and an expanded fold. -->
+  <rect x="336" y="40" width="272" height="220" rx="12" fill="#ffffff" stroke="#c7cdd8" stroke-width="1.5"/>
+
+  <!-- Find bar docked above the message area. -->
+  <rect x="348" y="52" width="248" height="30" rx="8" fill="#f2f4f8" stroke="#9aa5b5" stroke-width="1.5"/>
+  <circle cx="366" cy="67" r="6" fill="none" stroke="#5b6577" stroke-width="2"/>
+  <path d="M370.5 71.5 L376 77" stroke="#5b6577" stroke-width="2" stroke-linecap="round"/>
+  <rect x="386" y="61" width="78" height="12" rx="6" fill="#d7dce6"/>
+  <rect x="472" y="60" width="26" height="14" rx="7" fill="#3f6fe0"/>
+  <path d="M534 63 L540 68 L534 73" fill="none" stroke="#5b6577" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M548 63 L554 68 L548 73" fill="none" stroke="#5b6577" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Collapsed group marker that is expanded, with a match inside. -->
+  <rect x="348" y="94" width="248" height="64" rx="8" fill="#f7f9fc" stroke="#3f6fe0" stroke-width="2"/>
+  <path d="M362 122 L368 116 L374 122" fill="none" stroke="#3f6fe0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="384" y="106" width="104" height="11" rx="5.5" fill="#9aa5b5"/>
+  <rect x="384" y="124" width="60" height="10" rx="5" fill="#cfd5e0"/>
+  <rect x="450" y="124" width="52" height="10" rx="5" fill="#f7c948"/>
+  <rect x="384" y="142" width="140" height="8" rx="4" fill="#e2e6ee"/>
+
+  <!-- A following row and the composer. -->
+  <rect x="348" y="168" width="248" height="44" rx="8" fill="#ffffff" stroke="#d3d9e3" stroke-width="1.5"/>
+  <rect x="362" y="178" width="140" height="10" rx="5" fill="#cfd5e0"/>
+  <rect x="362" y="194" width="196" height="8" rx="4" fill="#e2e6ee"/>
+
+  <rect x="348" y="222" width="248" height="26" rx="8" fill="#f2f4f8" stroke="#d3d9e3" stroke-width="1.5"/>
+  <rect x="360" y="230" width="120" height="10" rx="5" fill="#d7dce6"/>
+  <circle cx="580" cy="235" r="9" fill="#3f6fe0"/>
+</svg>

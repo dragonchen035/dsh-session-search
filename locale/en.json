@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Session content search",
+    "description": "Content-level full-text search across every session log. Open the panel from the sidebar-foot button or Ctrl/Cmd+Shift+F; a normal search covers the indexed conversation text (user prompts and model replies), and a hit can be expanded to read its context or opened as a session. The magnifier in the session header is find-on-page: it searches only the text currently loaded in the view, highlights each match, and expands collapsed regions automatically when a match is folded away. Opening the panel warms the index in the background; the index lives in memory, so the first search reads every session log. Turning the plugin off removes the index and both entry points.",
+    "detail": "docs/DETAIL.md"
+  }
+}
