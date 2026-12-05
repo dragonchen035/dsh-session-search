@@ -493,6 +493,8 @@ function mountFinder(options = {}) {
     input: () => find(node => hasClass(node, 'ss-input'), 'search input'),
     searchButton: () => find(node => hasClass(node, 'ss-button'), 'search button'),
     result: () => find(node => hasClass(node, 'ss-row'), 'search result'),
+    // The jump target is the first match in the right column.
+    hit: () => find(node => hasClass(node, 'ss-hitbutton'), 'match button'),
     finderBar,
     finderEntryButton,
     dispose() {
@@ -503,10 +505,10 @@ function mountFinder(options = {}) {
 }
 
 /**
- * Open the finder the way the UI does: a panel search whose result is opened.
+ * Open the finder the way the UI does: search, select a session, open one match.
  *
- * Opening a row calls `openSession(sessionId, submitted)`, which starts the
- * in-page finder for the phrase the reader searched for.
+ * Selecting a row fills the right column, and opening a match there calls
+ * `openSession(sessionId, submitted)`, which starts the in-page finder.
  * @param {ReturnType<typeof mountFinder>} panel mounted plugin.
  * @param {string} phrase searched phrase.
  */
@@ -516,7 +518,8 @@ async function openFinderWith(panel, phrase) {
   await panel.act(() => panel.searchButton().props.onClick())
   assert.ok(panel.requestMethods.includes('search'), 'the panel searched before opening a row')
   await panel.act(() => panel.result().props.onClick())
-  assert.deepEqual(panel.openCalls, ['s-result'], 'a result row opens its session')
+  await panel.act(() => panel.hit().props.onClick())
+  assert.deepEqual(panel.openCalls, ['s-result'], 'a match opens its session')
 }
 
 test('the default origin lands on the first match and counts from it', async () => {
@@ -888,4 +891,56 @@ test('a fresh finder reuses the remembered matching switches', () => {
   assert.ok(body.includes('readFinderOptions()'), 'the switches are read when the finder opens')
   assert.ok(body.includes('wholeWord'), 'the word switch is applied')
   assert.ok(body.includes('matchCase'), 'the case switch is applied')
+})
+
+// --- hover-to-select ---------------------------------------------------------
+// Following the pointer is opt-in: passing the mouse over the session list should
+// not replace the matches on the right, and the choice survives a reload.
+test('the hover-select preference is remembered and defaults to off', () => {
+  const factory = new Function('localStorage', `
+    const HOVER_SELECT_STORAGE_KEY = 'dsh-session-search:hover-select'
+    ${bundleFunction('readHoverSelect')}
+    ${bundleFunction('writeHoverSelect')}
+    return { readHoverSelect, writeHoverSelect }
+  `)
+  const values = new Map()
+  const store = factory({
+    getItem: key => (values.has(key) ? values.get(key) : null),
+    setItem: (key, value) => { values.set(key, String(value)) },
+  })
+  assert.equal(store.readHoverSelect(), false, 'an unset preference keeps hover-select off')
+  store.writeHoverSelect(true)
+  assert.equal(store.readHoverSelect(), true, 'turning it on is remembered')
+  store.writeHoverSelect(false)
+  assert.equal(store.readHoverSelect(), false, 'turning it off is remembered too')
+  values.set('dsh-session-search:hover-select', 'bogus')
+  assert.equal(store.readHoverSelect(), false, 'an unknown stored value falls back to off')
+})
+
+test('a blocked storage area leaves hover-select off', () => {
+  const factory = new Function('localStorage', `
+    const HOVER_SELECT_STORAGE_KEY = 'dsh-session-search:hover-select'
+    ${bundleFunction('readHoverSelect')}
+    ${bundleFunction('writeHoverSelect')}
+    return { readHoverSelect, writeHoverSelect }
+  `)
+  const store = factory({
+    getItem() { throw new Error('blocked') },
+    setItem() { throw new Error('blocked') },
+  })
+  assert.equal(store.readHoverSelect(), false, 'a blocked read keeps the default')
+  assert.doesNotThrow(() => store.writeHoverSelect(true), 'a blocked write does not throw')
+})
+
+test('the session row only follows the pointer when the switch is on', () => {
+  const start = source.indexOf('function SessionSummary')
+  const body = source.slice(start, source.indexOf('function SessionHits', start))
+  assert.ok(body.includes('hoverSelect === true'), 'the pointer handler is gated by the switch')
+  assert.ok(
+    /onMouseMove: hoverSelect === true\s*\n?\s*\?/u.test(body),
+    'the handler is absent when the switch is off',
+  )
+  assert.ok(body.includes('onClick: () => onSelect()'), 'a click always selects')
+  assert.ok(source.includes("t('panel.hoverSelect')"), 'the switch is labelled')
+  assert.ok(source.includes('writeHoverSelect(next)'), 'flipping the switch is remembered')
 })

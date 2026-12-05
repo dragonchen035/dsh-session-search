@@ -320,8 +320,10 @@ function mountPanel(options = {}) {
     searchButton: () => find(node => hasClass(node, 'ss-button'), 'search button'),
     clearButton: () => find(node => hasClass(node, 'ss-clearbutton'), 'clear button'),
     result: () => find(node => hasClass(node, 'ss-row'), 'search result'),
-    expandButton: () => find(node => hasClass(node, 'ss-expand'), 'expand matches button'),
-    copyButton: () => find(node => node.type === 'button' && node.props?.title === '复制', 'copy hit button'),
+    // The right column fills from the selection, so opening and copying both act on
+    // the hit list rather than on an inline expansion.
+    expandButton: () => find(node => hasClass(node, 'ss-hitbutton'), 'match button'),
+    copyButton: () => find(node => hasClass(node, 'ss-hitcopy'), 'copy hit button'),
     closeButton: () => find(node => node.type === 'button' && node.props?.['aria-label'] === '关闭', 'close button'),
     reindexButton: () => find(node => node.type === 'button' && textOf(node, renderChild) === '重建索引', 'reindex button'),
     dialog: () => find(node => node.props?.role === 'dialog', 'open dialog'),
@@ -444,7 +446,9 @@ test('opening a search result opens its session and shows its query in the finde
     await panel.act(() => panel.input().props.onChange({ target: { value: 'needle' } }))
     await panel.act(() => panel.searchButton().props.onClick())
     assert.ok(panel.requestMethods.includes('search'))
+    // Selecting a session fills the right column; the match there is the jump.
     await panel.act(() => panel.result().props.onClick())
+    await panel.act(() => panel.expandButton().props.onClick())
     assert.deepEqual(panel.openCalls, ['s-result'])
     const finder = panel.finderInput('s-result')
     assert.ok(finder, 'the selected session has a finder')
@@ -481,7 +485,6 @@ test('a copy finishing after clearing the query does not restore an old notice',
     await panel.open()
     await panel.act(() => panel.input().props.onChange({ target: { value: 'needle' } }))
     await panel.act(() => panel.searchButton().props.onClick())
-    await panel.act(() => panel.expandButton().props.onClick({ stopPropagation() {} }))
     await panel.act(() => panel.copyButton().props.onClick({ stopPropagation() {} }))
     await panel.act(() => panel.clearButton().props.onClick())
     await panel.act(() => finishCopy())
