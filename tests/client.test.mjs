@@ -981,7 +981,7 @@ async function main() {
   // rendered matches and nothing else: a match the page has not loaded cannot be
   // reached (the virtualiser reverts a programmatic offset within a moment).
   assert.equal(
-    source.includes('const initial = collectMatches(phrase)'),
+    source.includes('const initial = collectMatches(phrase, null, matchOptions)'),
     true,
     'a stop is drawn from the rendered matches',
   )
@@ -1040,7 +1040,7 @@ async function main() {
   assert.ok(landStart > 0 && landEnd > landStart, 'the stop routine exists')
   // A stop comes from the rendered text: this is a browser-style find, so every
   // stop is a place the reader can actually see.
-  assert.ok(landBody.includes('collectMatches(phrase)'), 'a stop is drawn from the rendered text')
+  assert.ok(landBody.includes('collectMatches(phrase, null, matchOptions)'), 'a stop uses the active matching options')
   assert.equal(landBody.includes('data-chat-turn'), false, 'a stop no longer anchors on the Turn index')
   assert.equal(landBody.includes('snippet'), false, 'a stop no longer depends on host snippets')
   assert.ok(landBody.includes('scrollRangeIntoScrollers('), 'an off-screen stop is scrolled to')

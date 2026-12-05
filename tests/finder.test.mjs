@@ -39,7 +39,7 @@ const landStart = source.indexOf('const landOnStop = React.useCallback')
 const landEnd = source.indexOf('const startFinder = React.useCallback')
 const landBody = source.slice(landStart, landEnd)
 expect(landStart > 0 && landEnd > landStart, 'the stop routine exists')
-expect(landBody.includes('collectMatches(phrase)'), 'a stop comes from the rendered text')
+expect(landBody.includes('collectMatches(phrase, null, matchOptions)'), 'a stop uses the active matching options')
 // The old designs anchored on Turn numbers and on snippets from the session log.
 // Both were removed: `data-chat-turn` is a window index that renumbers on scroll,
 // and a snippet often described text the page had not loaded.
@@ -64,6 +64,20 @@ const stepBody = source.slice(stepStart, stepStart + 600)
 expect(stepStart > 0, 'the step action exists')
 expect(stepBody.includes('landOnStop(') && stepBody.includes('delta'), 'stepping moves by one stop')
 expect(landBody.includes('% initial.length'), 'stepping wraps at both ends')
+
+// --- the search origin ------------------------------------------------------
+// The reader can start from the match nearest the viewport instead of from the
+// first one, so a phrase they already see on screen lands on its neighbour.
+expect(source.includes('function nearestMatchIndex'), 'the nearest-match picker exists')
+const nearestStart = source.indexOf('function nearestMatchIndex')
+const nearestBody = source.slice(nearestStart, source.indexOf('function scrollOffset', nearestStart))
+expect(nearestBody.includes('box.top + box.height / 2'), 'distance is measured from the scrollport middle')
+expect(nearestBody.includes('rect.height <= 0 && rect.width <= 0'), 'an unlaid match cannot win on a zero rect')
+expect(source.includes("originMode === 'nearest'"), 'the origin mode gates the start index')
+expect(
+  source.includes("onOriginMode: setOriginMode") && source.includes("'aria-pressed': nearest"),
+  'the bar exposes a switch bound to the mode',
+)
 
 // --- the reveal ------------------------------------------------------------
 // A loaded match may still be outside the viewport or clipped by a nested
