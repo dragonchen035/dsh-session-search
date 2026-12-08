@@ -1043,7 +1043,7 @@ async function main() {
   assert.ok(landBody.includes('collectMatches(phrase, null, matchOptions)'), 'a stop uses the active matching options')
   assert.equal(landBody.includes('data-chat-turn'), false, 'a stop no longer anchors on the Turn index')
   assert.equal(landBody.includes('snippet'), false, 'a stop no longer depends on host snippets')
-  assert.ok(landBody.includes('scrollRangeIntoScrollers('), 'an off-screen stop is scrolled to')
+  assert.ok(landBody.includes('landOnRange('), 'an off-screen stop is scrolled to')
   // `scrollIntoView` is a no-op inside this virtualised scroller.
   assert.equal(
     landBody.includes('scrollIntoView'),

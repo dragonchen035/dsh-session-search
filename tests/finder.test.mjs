@@ -83,11 +83,15 @@ expect(
 // A loaded match may still be outside the viewport or clipped by a nested
 // scrollport, so every scrollable ancestor is centred; each offset is clamped
 // because the virtualiser rejects a value past its estimate.
-expect(landBody.includes('scrollRangeIntoScrollers('), 'the chosen match is scrolled to')
-const scrollStart = source.indexOf('function scrollRangeIntoScrollers')
-const scrollBody = source.slice(scrollStart, source.indexOf('const landOnStop = React.useCallback'))
-expect(scrollStart > 0 && scrollBody.includes('element.scrollTop = next'), 'the scrollers are moved')
-expect(scrollBody.includes('element.scrollHeight - element.clientHeight'), 'the offset is clamped')
+// The stop is aligned through `landOnRange`, which repeats the correction until it
+// holds: the view reclaims its own scroll, so a single assignment would be undone.
+expect(landBody.includes('landOnRange('), 'the chosen match is aligned')
+const landRangeStart = source.indexOf('async function landOnRange')
+const landRangeBody = source.slice(landRangeStart, source.indexOf('const landOnStop = React.useCallback'))
+expect(landRangeStart > 0, 'the alignment routine exists')
+expect(landRangeBody.includes('beforematch'), 'it announces a reading intent first')
+expect(landRangeBody.includes('port.scrollTop ='), 'it moves the scrollport')
+expect(landRangeBody.includes('revealCollapsed('), 'a folded match is revealed rather than skipped')
 
 // --- collapsed content ------------------------------------------------------
 // DSH keeps folded rows mounted with `hidden="until-found"` and reveals them from a
