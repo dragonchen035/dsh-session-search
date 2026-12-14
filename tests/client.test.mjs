@@ -665,8 +665,8 @@ async function main() {
   assert.equal(mounted.slots.length, 4, 'panel, sidebar, finder entry and dock are registered')
   assert.deepEqual(
     mounted.slots.map(entry => entry.owner).sort(),
-    ['conversation.input.dock', 'conversation.session.header.utilities', 'shell.overlay', 'sidebar.footer.action'],
-    'registers the finder in session-owned layout slots',
+    ['conversation.input.dock', 'conversation.session.header.utilities', 'shell.overlay', 'sidebar.panellist.actions'],
+    'registers the finder in session-owned layout slots and the panel entry in the More menu',
   )
   assert.ok(mounted.localeDicts.some(entry => entry.locale === 'zh'), 'registers Chinese copy')
   assert.ok(mounted.localeDicts.some(entry => entry.locale === 'en'), 'registers English copy')
@@ -689,9 +689,9 @@ async function main() {
   for (const entry of registered) {
     assert.ok(entry.result !== undefined, `injection into ${entry.owner} produced a registration`)
   }
-  const footer = registered.find(entry => entry.owner === 'sidebar.footer.action')
-  assert.equal(footer.result.options.name, 'sidebar.footer.action')
-  assert.equal(footer.result.options.id, 'dsh-session-search')
+  const menuAction = registered.find(entry => entry.owner === 'sidebar.panellist.actions')
+  assert.equal(menuAction.result.options.name, 'sidebar.panellist.actions')
+  assert.equal(menuAction.result.options.id, 'dsh-session-search')
   const overlay = registered.find(entry => entry.owner === 'shell.overlay')
   assert.equal(overlay.result.options.name, 'shell.overlay')
   assert.equal(overlay.result.options.id, 'dsh-session-search')
@@ -761,19 +761,22 @@ async function main() {
   )
   console.log('hooks ok')
 
-  // --- rendering: sidebar action ------------------------------------------
+  // --- rendering: More-menu row -------------------------------------------
   hookCursor = 0
-  const action = footer.result.component({ wide: true })
+  let dismissed = 0
+  const action = menuAction.result.component({ onDismiss: () => { dismissed += 1 } })
   assert.equal(action.type, 'button')
+  assert.equal(action.props.role, 'menuitem', 'the row behaves like a menu item')
   assert.equal(action.props['aria-label'], '搜索会话内容')
   assert.equal(action.props['aria-haspopup'], 'dialog')
-  assert.equal(action.props['aria-expanded'], false, 'the trigger reports the panel state')
-  assert.equal(action.props['aria-keyshortcuts'], 'Control+Shift+F', 'the trigger exposes its chord')
-  assert.ok(textOf(action).includes('搜索会话内容'), 'the wide action shows its label')
-  assert.ok(textOf(action).includes('Ctrl+Shift+F'), 'the wide action shows its keycaps')
-  const rail = footer.result.component({ wide: false })
-  assert.equal(textOf(rail).includes('搜索会话内容'), false, 'the rail action is icon-only')
-  console.log('sidebar action ok')
+  assert.equal(action.props['aria-expanded'], false, 'the row reports the panel state')
+  assert.equal(action.props['aria-keyshortcuts'], 'Control+Shift+F', 'the row exposes its chord')
+  assert.ok(textOf(action).includes('搜索会话内容'), 'the row shows its label')
+  assert.ok(textOf(action).includes('Ctrl+Shift+F'), 'the row shows its keycaps')
+  // A menu row must close the menu it sits in before doing its own work.
+  action.props.onClick()
+  assert.equal(dismissed, 1, 'opening the panel dismisses the menu it was launched from')
+  console.log('more menu row ok')
 
   // --- opening the panel ---------------------------------------------------
   hookCursor = 0
@@ -1073,11 +1076,11 @@ async function main() {
   // --- locale fallback -----------------------------------------------------
   const noLocale = makeClientContext({ locale: false })
   module.apply(noLocale.ctx)
-  const fallbackFooter = noLocale.slots
-    .find(entry => entry.owner === 'sidebar.footer.action')
+  const fallbackMenu = noLocale.slots
+    .find(entry => entry.owner === 'sidebar.panellist.actions')
     .callback()
   hookCursor = 0
-  const fallbackAction = fallbackFooter.component({ wide: true })
+  const fallbackAction = fallbackMenu.component({ onDismiss() {} })
   assert.ok(textOf(fallbackAction).includes('搜索会话内容'), 'copy still resolves without a locale service')
   console.log('locale fallback ok')
 
