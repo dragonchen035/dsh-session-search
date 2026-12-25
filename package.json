@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-search",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "private": true,
   "type": "module",
   "description": "Full-text search across every DSH session log, plus a browser-style find-on-page widget for the loaded conversation.",
@@ -22,7 +22,7 @@
     "./package.json": "./package.json"
   },
   "engines": {
-    "dsh": "^0.2.3-alpha.3 || ^0.3.0-rc.1"
+    "dsh": "^0.2.3-alpha.3 || ^0.3.0-rc.1 || ^0.4.0-alpha.1"
   },
   "dsh": {
     "bundle": {
