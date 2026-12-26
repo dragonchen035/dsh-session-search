@@ -19,20 +19,24 @@ const range = manifest.engines?.dsh
 assert.equal(typeof range, 'string', 'engines.dsh is declared')
 assert.ok(range.trim() !== '', 'engines.dsh is not empty')
 
-// An empty or invalid range rejects every version, so a range must name the
-// releases it supports. Requiring more than one alternative means a new DSH line
-// is added alongside the old one rather than replacing it.
-const alternatives = range.split('||').map(part => part.trim()).filter(part => part !== '')
-assert.ok(
-  alternatives.length >= 2,
-  `engines.dsh should name each supported DSH release line, got "${range}"`,
-)
-for (const alternative of alternatives) {
-  assert.match(
-    alternative,
-    /^\^?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u,
-    `"${alternative}" is not a caret or exact version range`,
-  )
+// The range must not be empty, invalid, or a `workspace:` range: each of those
+// rejects every version. This plugin also carries no dependencies, so the check
+// stays dependency-free instead of importing a semver implementation.
+assert.ok(!range.includes('workspace:'), 'engines.dsh must not use a workspace: range')
+
+// An open lower bound is the intended shape. DSH evaluates the range with
+// { includePrerelease: true }, so `>0.2.3-alpha.3` keeps accepting later release
+// lines — including their prereleases — without listing each one by hand. A range
+// that names discrete lines instead narrows again as soon as DSH moves on, which
+// is the failure this file exists to catch.
+const openBound = /^>=?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/u.exec(range)
+assert.ok(openBound !== null, `engines.dsh should be an open lower bound, got "${range}"`)
+assert.ok(!range.includes('||'), 'engines.dsh must not enumerate release lines once it has an open bound')
+assert.ok(!range.includes('<'), 'engines.dsh must not cap its upper bound')
+
+// An exclusive bound must not accept the release it names.
+if (range.startsWith('>') && !range.startsWith('>=')) {
+  assert.equal(openBound[1], '0.2.3-alpha.3', 'the exclusive bound names the release this plugin widened past')
 }
 
 // The client half is loaded by the module loader, so the declared inject list is

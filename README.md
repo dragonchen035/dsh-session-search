@@ -6,9 +6,9 @@
 
 ## 安装
 
-插件以 DSH bundle 形式分发，需要已安装并运行 DSH `^0.2.3-alpha.3`、`^0.3.0-rc.1`（含 0.3.x 后续版本）或 `^0.4.0-alpha.1`（含 0.4.x 后续版本）。
+插件以 DSH bundle 形式分发，需要已安装并运行 DSH `>0.2.3-alpha.3`：0.2.3 及之后的所有版本都可以，包括 0.3.x、0.4.x 及其后的发行线；仅排除 `0.2.3-alpha.3` 及更早的预发布版。
 
-> **升级 DSH 后插件被提示「不兼容」？** DSH 用 `package.json` 的 `engines.dsh` 判断是否加载插件，范围不接受当前版本就会拒绝并建议重装。在 0.3.0 与 0.4.0-alpha.1 上验证过：两端功能都正常，只需要把 `engines.dsh` 的版本范围补上新的发行线。`tests/manifest.test.mjs` 会检查该范围始终列出多条发行线，避免范围被收窄回单条。
+> **升级 DSH 后插件被提示「不兼容」？** DSH 用 `package.json` 的 `engines.dsh` 判断是否加载插件，范围不接受当前版本就会拒绝并建议重装。从 0.3.4 起改用开放下界 `>0.2.3-alpha.3`，后续新的发行线不需要再改清单：DSH 判定时使用 `semver.satisfies(..., { includePrerelease: true })`，预发布版本同样参与匹配，因此 `0.4.0-alpha.1`、`0.5.0-beta.1` 这类版本都能直接通过。`tests/manifest.test.mjs` 会检查该范围保持为开放下界，避免被收窄回逐条枚举发行线的写法。
 
 ```bash
 git clone https://github.com/dragonchen035/dsh-session-search.git
